@@ -66,7 +66,7 @@ For changes across several files, have the `reviewer` subagent (Opus, medium eff
 
 # Git
 
-Commit only when I ask. Committing is not part of "done". Exception: in repos under `~/exponent` and `~/projects` (on the Mac also `~/development/projects`), commit on your own whenever a piece of work is finished; the rules below still apply. Never push: a hook blocks `git push` because Coolify deploys automatically on push. When something is ready to push, tell me and I push by hand.
+Commit only when I ask. Committing is not part of "done". Exception: in repos under `~/exponent` and `~/projects` (on the Mac also `~/development/projects`), commit on your own whenever a piece of work is finished; the rules below still apply. Push only when I ask, everywhere: Coolify deploys automatically on push. A hook enforces part of this: it allows pushes from feature branches only, and blocks pushes to or from main/master as well as force, delete and `--all` pushes. Those I run by hand; tell me the command.
 
 Stage only the files you changed, by name. Never `git add -A` or `git add .`; other agents or I may have uncommitted work in the same tree.
 

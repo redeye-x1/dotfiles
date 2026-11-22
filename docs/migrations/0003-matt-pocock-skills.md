@@ -8,10 +8,11 @@ these dotfiles.
 - `settings.json` enables the `mattpocock-skills` plugin and disables
   `superpowers`, whose brainstorming/TDD/debugging/review workflows compete
   with Matt's for the same triggers.
-- A PreToolUse hook (`.claude/hooks/block-dangerous-git.sh`) blocks `git push`,
-  `reset --hard`, `clean -f`, `branch -D`, `checkout .` and `restore .`.
-  Pushes are done by hand from now on. It matches substrings, so it also
-  blocks harmless commands that merely contain those words.
+- A PreToolUse hook (`.claude/hooks/block-dangerous-git.sh`) blocks
+  `reset --hard`, `clean -f`, `branch -D`, `checkout .` and `restore .`, and
+  every push except a plain push from a feature branch (no main/master, no
+  force, delete or `--all`). It matches substrings, so it also blocks harmless
+  commands that merely contain those words.
 - `CLAUDE.md` has a "Matt Pocock skills" section with the house rules for
   his skills (mockup before building, commits, tests, review, tracker).
 
