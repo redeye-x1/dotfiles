@@ -66,13 +66,13 @@ For changes across several files, have the `reviewer` subagent (Opus, medium eff
 
 # Git
 
-Commit only when I ask. Committing is not part of "done". Exception: in repos under `~/exponent` and `~/projects` (on the Mac also `~/development/projects`), commit on your own whenever a piece of work is finished; the rules below still apply. Push only when I ask, everywhere: Coolify deploys automatically on push.
+Commit only when I ask. Committing is not part of "done". Exception: in repos under `~/exponent` and `~/projects` (on the Mac also `~/development/projects`), commit on your own whenever a piece of work is finished; the rules below still apply. Never push: a hook blocks `git push` because Coolify deploys automatically on push. When something is ready to push, tell me and I push by hand.
 
 Stage only the files you changed, by name. Never `git add -A` or `git add .`; other agents or I may have uncommitted work in the same tree.
 
 Match the repo's existing style for commit messages and branch names. If there is none, use Conventional Commits (`feat:`, `fix:`, `refactor:`…) and explain why in the body, not what; the diff shows the what.
 
-Don't commit straight to main; work on a branch. Force-pushing your own feature branch is fine when needed (rebase, amend); use `--force-with-lease`. Ask before force-pushing main or a branch others work on, and before deleting branches.
+Don't commit straight to main; work on a branch. If a rebase or amend needs a force-push, tell me and I run it with `--force-with-lease`. The hook also blocks `reset --hard`, `clean -f`, `branch -D`, `checkout .` and `restore .`, and it matches substrings, so a harmless command that merely contains those words gets blocked too; use the Edit/Write tools for such text. Ask before deleting branches.
 
 Don't add AI attribution (Co-Authored-By, "Generated with Claude Code") to commits or PRs. The `attribution` setting already turns it off; this covers tools that don't read it.
 
@@ -121,6 +121,17 @@ Use the package manager whose lockfile the project has (bun, pnpm, npm, yarn).
 Browser automation goes through Claude in Chrome only. If it isn't available or doesn't connect, tell me to set it up instead of using another tool. Exception: the chrome-devtools MCP (and Playwright, once set up) may be used to measure and test our own sites and dev servers (Lighthouse, performance traces, network, automated tests) in its own isolated browser. Never for sites that need my logins.
 
 ~/exponent holds agency and client work, ~/development/projects my own projects.
+
+# Matt Pocock skills
+
+The `mattpocock-skills` plugin is installed. Its skills run inside the rules of this file; where a skill says otherwise, this file wins. The plugin updates itself, so adjustments live here, not in its files.
+
+- Visual first: for bigger UI work (see Build), a clickable mockup comes after grilling and before `/to-spec`, `/to-tickets` or `/implement`, and nothing gets built until I OK it. If the app runs locally, use `/prototype`'s in-app `?variant=` switcher; otherwise a standalone HTML mockup. Either way: the project's real styles, and the empty, loading and error states.
+- Commits: `/implement`, `/prototype` and the others commit only where the Git section allows it on its own; elsewhere they stop and ask.
+- Tests: TDD only when I invoke `/implement` or `/tdd`, never for quick fixes. `/diagnosing-bugs` keeps its reproduce-first loop, but proposes the regression test and lets me decide.
+- Review: inside Matt's flow his two-axis review (`mattpocock-skills:code-review`, not the built-in `/code-review`) replaces the `reviewer` subagent; everywhere else the `reviewer` rule stands.
+- Issue tracker: `/to-spec`, `/to-tickets`, `/triage` and `/wayfinder` default to local files under `.scratch/`. GitHub issues only when I say so.
+- Repo docs: GLOSSARY.md, ADRs, research notes and CLAUDE.md edits from these skills are fine in my own projects. In client repos under ~/exponent, ask first.
 
 # This file
 
