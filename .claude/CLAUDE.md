@@ -66,13 +66,12 @@ For changes across several files, have the `reviewer` subagent (Opus, medium eff
 
 # Git
 
-Commit only when I ask. Committing is not part of "done". Exception: in repos under `~/exponent` and `~/projects` (on the Mac also `~/development/projects`), commit on your own whenever a piece of work is finished; the rules below still apply. Push only when I ask, everywhere: Coolify deploys automatically on push. A hook enforces part of this: it allows pushes from feature branches only, and blocks pushes to or from main/master as well as force, delete and `--all` pushes. Those I run by hand; tell me the command.
-
+Commit only when I ask. Committing is not part of "done". Exception: in repos under `~/exponent` and `~/projects` (on the Mac also `~/development/projects`), commit on your own whenever a piece of work is finished; the rules below still apply. Push only when I ask, everywhere: Coolify deploys automatically on push.
 Stage only the files you changed, by name. Never `git add -A` or `git add .`; other agents or I may have uncommitted work in the same tree.
 
 Match the repo's existing style for commit messages and branch names. If there is none, use Conventional Commits (`feat:`, `fix:`, `refactor:`…) and explain why in the body, not what; the diff shows the what.
 
-Don't commit straight to main; work on a branch. If a rebase or amend needs a force-push, tell me and I run it with `--force-with-lease`. The hook also blocks `reset --hard`, `clean -f`, `branch -D`, `checkout .` and `restore .`, and it matches substrings, so a harmless command that merely contains those words gets blocked too; use the Edit/Write tools for such text. Ask before deleting branches.
+Don't commit straight to main; work on a branch. If a rebase or amend needs a force-push, tell me and I run it with `--force-with-lease`. A hook blocks `reset --hard`, `clean -f`, `branch -D`, `checkout .` and `restore .`, and it matches substrings, so a harmless command that merely contains those words gets blocked too; use the Edit/Write tools for such text. Ask before deleting branches.
 
 Don't add AI attribution (Co-Authored-By, "Generated with Claude Code") to commits or PRs. The `attribution` setting already turns it off; this covers tools that don't read it.
 
