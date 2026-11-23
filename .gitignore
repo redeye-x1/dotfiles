@@ -46,3 +46,6 @@ yarn.lock
 # Secrets: local .env backups and the Proton Pass agent token/session
 .config/env-backups/
 .config/proton-pass-agent/
+
+# Python bytecode
+__pycache__/

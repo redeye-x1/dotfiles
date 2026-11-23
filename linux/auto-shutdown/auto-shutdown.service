@@ -1,0 +1,9 @@
+[Unit]
+Description=Power off when idle at night
+
+[Service]
+Type=oneshot
+# DRY_RUN=1 only logs "would power off now" instead of powering off.
+Environment=DRY_RUN=0
+Environment=AUTO_SHUTDOWN_USER=red
+ExecStart=/usr/local/bin/auto-shutdown

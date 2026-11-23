@@ -1,0 +1,9 @@
+# Passwordless sudo for agents on this machine, limited to fixed commands on
+# root-owned units. Script and unit files stay root-owned, so changing what these
+# units run still needs the password; anything broader would amount to full root.
+Cmnd_Alias AGENT_FAN = /usr/bin/systemctl start cpu-fan-curve.service, \
+                       /usr/bin/systemctl restart cpu-fan-curve.service, \
+                       /usr/bin/systemctl stop cpu-fan-curve.service, \
+                       /usr/bin/systemctl enable cpu-fan-curve.service, \
+                       /usr/bin/systemctl disable cpu-fan-curve.service
+red ALL=(root) NOPASSWD: AGENT_FAN
