@@ -16,3 +16,6 @@
 
 # Backups tools write next to their config (gitignored too)
 .*\.bak
+
+# Linux-only files for night, linked by hand (see docs/migrations/0002)
+^/linux

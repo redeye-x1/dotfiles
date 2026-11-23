@@ -1,0 +1,41 @@
+{
+  "env": {
+    "CLAUDE_CODE_SUBAGENT_MODEL": "sonnet"
+  },
+  "attribution": {
+    "commit": "",
+    "pr": ""
+  },
+  "enabledMcpjsonServers": [
+    "atlassian"
+  ],
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$HOME/dotfiles/.claude/hooks/block-dangerous-git.sh\""
+          }
+        ]
+      },
+      {
+        "matcher": "Edit|Write|MultiEdit|NotebookEdit|Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "DEV_ROOT=$HOME/work $HOME/work/scripts/hooks/guard-main-checkout"
+          }
+        ]
+      }
+    ]
+  },
+  "enabledPlugins": {
+    "browser-use@synced": false,
+    "expo@claude-plugins-official": true,
+    "mattpocock-skills@claude-plugins-official": true
+  },
+  "effortLevel": "medium",
+  "theme": "dark"
+}

@@ -104,6 +104,10 @@ Already set up on night (2026-11-11); nothing to do per Mac. For reference:
   choice). Anything running as `red` can read them.
 - Unattended upgrades cover Ubuntu, Chrome, Docker, Tailscale and gh.
 - Never paste passwords or tokens into a chat; use T3's secret prompt.
+- night's Claude settings live in `linux/claude/settings.json`, linked by hand
+  (`~/.claude/settings.json -> ../dotfiles/linux/claude/settings.json`). They
+  stay separate from the Mac's `.claude/settings.json` on purpose: night has
+  the `~/work` guard hook, and the Mac file is full of Mac-only setup.
 
 ## Mark as done
 
