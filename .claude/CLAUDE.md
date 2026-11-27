@@ -25,6 +25,7 @@ When you need something from me, label it: Decision (I have to choose) or Blocke
 Don't ask before reading, searching, editing files, or running tests and builds in the project. That's all reversible; just do it. The one exception is bigger UI additions, which wait for my OK on a mockup (see Build).
 
 Ask before anything hard to undo or visible to others: pushing, deploying, deleting data or branches, sending messages or emails, publishing, spending money or paid API credits, and global installs.
+Exception: pushing ~/dotfiles, deleting branches whose work is merged, and merging a branch I approved need no question; do it and report.
 
 If a detail is unclear but has a sensible default, pick it and state the assumption. Ask first only when a wrong guess would mean real rework.
 
