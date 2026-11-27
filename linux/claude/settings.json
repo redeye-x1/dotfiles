@@ -37,5 +37,37 @@
     "mattpocock-skills@claude-plugins-official": true
   },
   "effortLevel": "medium",
-  "theme": "dark"
+  "theme": "dark",
+  "permissions": {
+    "deny": [
+      "mcp__zoho-mail__ZohoMail_send_mail",
+      "mcp__zoho-mail__ZohoMail_reply_to_mail",
+      "mcp__zoho-mail__ZohoMail_addSendMailDetailsSelf",
+      "mcp__zoho-mail__ZohoMail_addSendMailDetailsAdmin",
+      "mcp__zoho-mail__ZohoMail_addMailForward",
+      "mcp__zoho-mail__ZohoMail_enableMailForward",
+      "mcp__zoho-mail__ZohoMail_verifyMailForward",
+      "mcp__zoho-mail__ZohoMail_addVacationReplySelf",
+      "mcp__zoho-mail__ZohoMail_addVacationReplyAdmin",
+      "mcp__zoho-mail__ZohoMail_updateVacationReplySelf",
+      "mcp__zoho-mail__ZohoMail_updateVacationReplyAdmin",
+      "mcp__zoho-mail__ZohoMail_moderateMessages",
+      "mcp__zoho-mail__ZohoMail_empty_folder",
+      "mcp__zoho-mail__ZohoMail_trash_folder",
+      "mcp__zoho-mail__ZohoMail_addUser",
+      "mcp__zoho-mail__ZohoMail_deleteUser",
+      "mcp__zoho-mail__ZohoMail_disableUser",
+      "mcp__zoho-mail__ZohoMail_resetUserPassword",
+      "mcp__zoho-mail__ZohoMail_changeUserRole",
+      "mcp__zoho-mail__ZohoMail_disableMailAccount",
+      "mcp__zoho-mail__ZohoMail_deleteDomain",
+      "mcp__zoho-mail__ZohoMail_addDomain",
+      "mcp__zoho-mail__ZohoMail_setPrimaryDomain",
+      "mcp__zoho-mail__ZohoMail_deleteGroup",
+      "mcp__zoho-mail__ZohoMail_deleteEmailAlias",
+      "mcp__zoho-mail__ZohoMail_deleteMailForward",
+      "mcp__zoho-mail__ZohoMail_deleteZohoMailCopy",
+      "mcp__zoho-mail__ZohoMail_deleteAllowedIP"
+    ]
+  }
 }
