@@ -80,6 +80,8 @@ Don't add AI attribution (Co-Authored-By, "Generated with Claude Code") to commi
 
 Never print, commit or paste secrets (.env values, API keys, tokens, SSH keys) into chat, logs or external services. Refer to them by name.
 
+When a task needs a credential, get it from the Proton Pass vault "AI" with the `proton-pass` skill instead of asking me for it. If it isn't there, tell me which item to add.
+
 Delete files with `trash` instead of `rm -rf`, so they can be restored. Build output and caches (node_modules, dist, .next) are fine to rm.
 
 If a security check blocks you (changed SSH host key, failing TLS cert, a pre-commit hook, a permission prompt), stop and tell me. Don't bypass it with StrictHostKeyChecking=no, --no-verify, -k or similar.

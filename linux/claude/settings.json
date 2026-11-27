@@ -1,6 +1,7 @@
 {
   "env": {
-    "CLAUDE_CODE_SUBAGENT_MODEL": "sonnet"
+    "CLAUDE_CODE_SUBAGENT_MODEL": "sonnet",
+    "PROTON_PASS_SESSION_DIR": "/home/red/.local/state/pass-agent"
   },
   "attribution": {
     "commit": "",

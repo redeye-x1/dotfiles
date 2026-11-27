@@ -1,0 +1,28 @@
+#!/bin/sh
+# pass-cli as the agents' Proton Pass agent, never as the user's own account.
+# Agent sessions expire after 2 hours, so this logs in again with the stored agent token
+# whenever needed, then runs `pass-cli "$@"`.
+# Token: macOS Keychain item "pass-agent-token"; Linux ~/.config/pass-agent/token (mode 600).
+set -eu
+
+export PROTON_PASS_SESSION_DIR="${PROTON_PASS_SESSION_DIR:-$HOME/.local/state/pass-agent}"
+
+# `info` may not notice a session the server already expired, so log in again after 110 minutes.
+stamp="$PROTON_PASS_SESSION_DIR/.pass-agent-login"
+if [ -z "$(find "$stamp" -mmin -110 2>/dev/null)" ] || ! pass-cli info >/dev/null 2>&1; then
+  if [ "$(uname)" = Darwin ]; then
+    token=$(security find-generic-password -s pass-agent-token -w 2>/dev/null) || token=""
+  else
+    token=$(cat "$HOME/.config/pass-agent/token" 2>/dev/null) || token=""
+  fi
+  if [ -z "$token" ]; then
+    echo "pass-agent: no agent token stored on this machine; ask the user to set it up (see the proton-pass skill)." >&2
+    exit 1
+  fi
+  pass-cli logout --force >/dev/null 2>&1 || true
+  # The token may be stored with or without the "PROTON_PASS_PERSONAL_ACCESS_TOKEN=" prefix.
+  PROTON_PASS_PERSONAL_ACCESS_TOKEN="${token#PROTON_PASS_PERSONAL_ACCESS_TOKEN=}" pass-cli login >/dev/null
+  touch "$stamp"
+fi
+
+exec pass-cli "$@"
