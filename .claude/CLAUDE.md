@@ -132,7 +132,7 @@ The `mattpocock-skills` plugin is installed. Its skills run inside the rules of 
 - Commits: `/implement`, `/prototype` and the others commit only where the Git section allows it on its own; elsewhere they stop and ask.
 - Tests: TDD only when I invoke `/implement` or `/tdd`, never for quick fixes. `/diagnosing-bugs` keeps its reproduce-first loop, but proposes the regression test and lets me decide.
 - Review: inside Matt's flow his two-axis review (`mattpocock-skills:code-review`, not the built-in `/code-review`) replaces the `reviewer` subagent; everywhere else the `reviewer` rule stands.
-- Issue tracker: `/to-spec`, `/to-tickets`, `/triage` and `/wayfinder` default to local files under `.scratch/`. GitHub issues only when I say so.
+- Issue tracker: `/to-spec`, `/to-tickets`, `/triage` and `/wayfinder` use the repo's GitHub Issues by default; local files under `.scratch/` only for repos without a GitHub remote.
 - Repo docs: GLOSSARY.md, ADRs, research notes and CLAUDE.md edits from these skills are fine in my own projects. In client repos under ~/exponent, ask first.
 
 # This file
