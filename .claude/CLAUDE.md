@@ -72,7 +72,7 @@ Stage only the files you changed, by name. Never `git add -A` or `git add .`; ot
 
 Match the repo's existing style for commit messages and branch names. If there is none, use Conventional Commits (`feat:`, `fix:`, `refactor:`…) and explain why in the body, not what; the diff shows the what.
 
-Don't commit straight to main; work on a branch. If a rebase or amend needs a force-push, tell me and I run it with `--force-with-lease`. A hook blocks `reset --hard`, `clean -f`, `branch -D`, `checkout .` and `restore .`, and it matches substrings, so a harmless command that merely contains those words gets blocked too; use the Edit/Write tools for such text. Ask before deleting branches.
+Don't commit straight to main; work on a branch. If a rebase or amend needs a force-push, tell me and I run it with `--force-with-lease`. A hook blocks `reset --hard`, `clean -f`, `checkout .` and `restore .`, and it matches substrings, so a harmless command that merely contains those words gets blocked too; use the Edit/Write tools for such text. Ask before deleting branches.
 
 Don't add AI attribution (Co-Authored-By, "Generated with Claude Code") to commits or PRs. The `attribution` setting already turns it off; this covers tools that don't read it.
 
