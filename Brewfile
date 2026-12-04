@@ -35,8 +35,6 @@ cask "font-jetbrains-mono-nerd-font"
 # ── Language runtimes ──────────────────────────────────────────────
 brew "nvm"
 brew "ruby"
-# Screenshots of a USB-attached iPad (idevicescreenshot), for agents checking app UI
-brew "libimobiledevice"
 
 # ── Window management and UI ──────────────────────────────────────
 cask "nikitabobko/tap/aerospace"
