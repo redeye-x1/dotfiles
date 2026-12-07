@@ -70,5 +70,30 @@
       "mcp__zoho-mail__ZohoMail_deleteZohoMailCopy",
       "mcp__zoho-mail__ZohoMail_deleteAllowedIP"
     ]
+  },
+  "skillOverrides": {
+    "keyword-research": "off",
+    "keyword-clustering": "off",
+    "competitor-analysis": "off",
+    "competitive-landscape": "off",
+    "link-prospecting": "off",
+    "local-seo": "off",
+    "seo-audit": "off",
+    "seo-coach": "off",
+    "seo-project-setup": "off",
+    "seo-report": "off",
+    "ai-prompt-research": "off",
+    "ai-visibility-audit": "off",
+    "ai-seo": "off",
+    "aso": "off",
+    "content-strategy": "off",
+    "copywriting": "off",
+    "copy-editing": "off",
+    "offers": "off",
+    "product-marketing": "off",
+    "schema": "off",
+    "site-architecture": "off",
+    "exponent-seiten-workflow": "off",
+    "design-slop-check": "off"
   }
 }
