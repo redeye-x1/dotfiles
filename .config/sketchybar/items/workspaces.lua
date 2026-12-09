@@ -5,8 +5,9 @@ local app_icons_local = require("helpers.app_icons_local")
 
 local WORKSPACE_COUNT = 8
 -- Workspaces above this live on a second display (workspace_rules in
--- rift/config.toml), so their pills only show while one is extended -- or while
--- they still hold windows, e.g. right after the monitor was unplugged.
+-- rift/config.toml). With a single display they share the bar with 1-6, so
+-- their pills only show while they hold windows or focus, e.g. right after the
+-- monitor was unplugged.
 local BUILTIN_WORKSPACES = 6
 
 -- The app whose unread badge is mirrored into the bar. The Dock is the source:
@@ -27,6 +28,11 @@ local badge_state = "none" -- "none" | "channel" | "direct"
 -- it, so it has to know which pill is focused. update() is the only writer and
 -- it runs on every focus change, so this cannot lag behind what is on screen.
 local focused_workspace = nil
+
+-- Each pill is drawn only on the bar of the display its workspace lives on.
+-- Rift names displays by UUID, sketchybar by arrangement-id; this maps one to
+-- the other and is reloaded whenever a UUID turns up that it doesn't know.
+local arrangement_ids = {}
 
 -- Fired by the run_on_start subscriptions in rift/config.toml.
 sbar.add("event", "rift_workspace_change")
@@ -70,11 +76,35 @@ local QUERY = "rift-cli query workspaces"
 local BADGE_QUERY = "lsappinfo info -only StatusLabel '" .. BADGE_APP .. "' "
   .. "2>/dev/null | sed -n 's/.*\"label\"=\"\\([^\"]*\\)\".*/\\1/p'"
 
-local function update()
+local update
+
+local function load_arrangement_ids()
+  sbar.exec("sketchybar --query displays", function(output)
+    if type(output) ~= "table" then return end
+    arrangement_ids = {}
+    for _, display in ipairs(output) do
+      arrangement_ids[display.UUID] = display["arrangement-id"]
+    end
+    update(true)
+  end)
+end
+
+-- reloaded is set when called right after load_arrangement_ids, so a UUID
+-- sketchybar doesn't list yet can't trigger an endless reload loop.
+update = function(reloaded)
   sbar.exec(QUERY, function(output)
     -- A string here means rift-cli printed an error instead of JSON, e.g.
     -- while Rift is still starting.
     if type(output) ~= "table" then return end
+
+    if reloaded ~= true then
+      for _, ws in ipairs(output) do
+        if ws.display_uuid and not arrangement_ids[ws.display_uuid] then
+          load_arrangement_ids()
+          return
+        end
+      end
+    end
 
     local focused = nil
     local icons_by_workspace = {}
@@ -89,11 +119,15 @@ local function update()
     -- Counted from the same answer rather than a second query, so it can't lag
     -- behind Rift after a hot-plug. A mirrored monitor counts as one display.
     local displays, display_count = {}, 0
+    local display_of = {}
     for _, ws in ipairs(output) do
       if ws.display_uuid and not displays[ws.display_uuid] then
         displays[ws.display_uuid] = true
         display_count = display_count + 1
       end
+      -- Falls back to the first display rather than nil: a nil would leave the
+      -- pill on whatever display it had, which may just have been unplugged.
+      display_of[ws.name] = arrangement_ids[ws.display_uuid] or 1
     end
 
     -- Workspace names are "1".."8" (workspace_names in rift/config.toml), so
@@ -122,19 +156,21 @@ local function update()
 
     focused_workspace = focused
 
+    local shown = {}
     for i = 1, WORKSPACE_COUNT do
       local key = tostring(i)
       local icons = icons_by_workspace[key]
       if badge_glyph[key] then icons = (icons or "") .. badge_glyph[key] end
       local is_focused = focused == key
 
-      if i > BUILTIN_WORKSPACES then
-        local shown = display_count > 1 or icons ~= nil or is_focused
-        workspaces[i]:set({ drawing = shown })
-        sbar.set("workspace." .. i .. ".bracket", { drawing = shown })
-        -- The gap item sits after the previous pill, so it belongs to this one.
-        sbar.set("workspace." .. (i - 1) .. ".gap", { drawing = shown })
-      end
+      shown[i] = i <= BUILTIN_WORKSPACES or display_count > 1
+        or icons ~= nil or is_focused
+      local display = display_of[key]
+      workspaces[i]:set({ drawing = shown[i], display = display })
+      badges[i]:set({ display = display })
+      holes[i]:set({ display = display })
+      sbar.set("workspace." .. i .. ".bracket",
+        { drawing = shown[i], display = display })
 
       -- One flat pill per workspace, the same one the data widgets wear. An
       -- empty workspace drops the fill and shows an outline instead, so a
@@ -172,6 +208,21 @@ local function update()
           -- digit of an empty workspace off-centre in its outline.
           drawing = icons ~= nil,
         },
+      })
+    end
+
+    -- A gap separates a pill from the next visible one on the same bar; at the
+    -- end of a display's group it would leave a stray space.
+    for i = 1, WORKSPACE_COUNT - 1 do
+      local key = tostring(i)
+      local next_shown = nil
+      for j = i + 1, WORKSPACE_COUNT do
+        if shown[j] then next_shown = j break end
+      end
+      sbar.set("workspace." .. i .. ".gap", {
+        drawing = shown[i] and next_shown ~= nil
+          and display_of[key] == display_of[tostring(next_shown)],
+        display = display_of[key],
       })
     end
 
@@ -341,9 +392,12 @@ end
 -- deliberately slow; the icons should already be right by the time it runs.
 workspaces[1]:subscribe(
   { "rift_workspace_change", "front_app_switched", "system_woke",
-    "display_change", "forced", "routine" },
+    "forced", "routine" },
   update)
 workspaces[1]:set({ update_freq = 30 })
+
+-- Arrangement-ids can shift when displays come and go, not only appear.
+workspaces[1]:subscribe("display_change", load_arrangement_ids)
 
 -- Dock badges emit no event, so this is the one thing in the bar that polls.
 -- It is kept off the workspace update on purpose: that one runs on every focus

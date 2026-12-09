@@ -234,7 +234,7 @@ Rift only has stack/orientation toggles, so `Hyper + s/t/e` run `.config/rift/se
 
 ## SketchyBar
 
-Written in Lua via [SbarLua](https://github.com/FelixKratz/SbarLua). Left: Rift workspaces with app icons and unread badges. Right: network, CPU, memory, battery, sound, mic, wifi, date/time. The CPU and network widgets are fed by small C event providers in `helpers/event_providers`, built by `install.sh`.
+Written in Lua via [SbarLua](https://github.com/FelixKratz/SbarLua). Left: Rift workspaces with app icons (each display's bar shows only the workspaces on that display) and unread badges. Right: network, CPU, memory, battery, sound, mic, wifi, date/time. The CPU and network widgets are fed by small C event providers in `helpers/event_providers`, built by `install.sh`.
 
 - **Lua version**: SbarLua builds against Lua 5.5. If Homebrew's `lua` moves to a different major.minor, the bar segfaults silently, so `install.sh` refuses to continue on a mismatch.
 - **App icons**: `helpers/app_icons.lua` is generated from the `mappings/` directory of [sketchybar-app-font](https://github.com/kvndrsslr/sketchybar-app-font) at the tag the cask installs (currently v3.0.14). Regenerate it after a font upgrade. Put your own overrides in `helpers/app_icons_local.lua`.
