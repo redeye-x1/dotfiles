@@ -217,8 +217,8 @@ Config: `.config/rift/config.toml`. Rift tiles without disabling SIP and keeps i
 |---|---|
 | `Hyper + h/j/k/l` | Focus window left/down/up/right |
 | `Hyper+Shift + h/j/k/l` | Move window left/down/up/right |
-| `Hyper + 1-6` | Switch to workspace 1-6 |
-| `Hyper+Shift + 1-6` | Move window to workspace 1-6 |
+| `Hyper + 1-8` | Switch to workspace 1-8 |
+| `Hyper+Shift + 1-8` | Move window to workspace 1-8 |
 | `Hyper + ←/→` | Focus the display to the left/right |
 | `Hyper+Shift + ←/→` | Move window to the display to the left/right |
 | `Hyper + Space` | Toggle floating/tiling |
@@ -228,7 +228,7 @@ Config: `.config/rift/config.toml`. Rift tiles without disabling SIP and keeps i
 | `Hyper + e` | Horizontal accordion |
 | `Hyper + r` | Enter resize mode (then h/j/k/l to resize, Enter/Esc to leave) |
 
-Rift only has stack/orientation toggles, so `Hyper + s/t/e` run `.config/rift/set-layout.sh`, which applies whichever toggles reach the requested layout. Six global workspaces, no animations, focus does not follow the mouse. Workspace, focus and window events trigger SketchyBar through `rift-cli subscribe`, so the workspace app icons stay current.
+Rift only has stack/orientation toggles, so `Hyper + s/t/e` run `.config/rift/set-layout.sh`, which applies whichever toggles reach the requested layout. Eight global workspaces: 1-6 are pinned to the built-in display, 7-8 go to an extended second display. With a single display (laptop alone, or lid closed) all eight share it, and SketchyBar hides the 7-8 pills unless they hold windows. Short window animations (0.15 s), focus does not follow the mouse. Workspace, focus and window events trigger SketchyBar through `rift-cli subscribe`, so the workspace app icons stay current.
 
 - **Gaps**: the outer top gap is 49 (clears SketchyBar on external monitors) except on the built-in display, which needs a per-display override keyed by its UUID. Each Mac has a different one: get it with `rift-cli query displays` and add it to the config.
 

@@ -3,7 +3,11 @@ local settings = require("settings")
 local app_icons = require("helpers.app_icons")
 local app_icons_local = require("helpers.app_icons_local")
 
-local WORKSPACE_COUNT = 6
+local WORKSPACE_COUNT = 8
+-- Workspaces above this live on a second display (workspace_rules in
+-- rift/config.toml), so their pills only show while one is extended -- or while
+-- they still hold windows, e.g. right after the monitor was unplugged.
+local BUILTIN_WORKSPACES = 6
 
 -- The app whose unread badge is mirrored into the bar. The Dock is the source:
 -- it is the only place the count is exposed to other processes.
@@ -82,7 +86,17 @@ local function update()
     badge_workspace = nil
     focused_workspace = nil
 
-    -- Workspace names are "1".."6" (workspace_names in rift/config.toml), so
+    -- Counted from the same answer rather than a second query, so it can't lag
+    -- behind Rift after a hot-plug. A mirrored monitor counts as one display.
+    local displays, display_count = {}, 0
+    for _, ws in ipairs(output) do
+      if ws.display_uuid and not displays[ws.display_uuid] then
+        displays[ws.display_uuid] = true
+        display_count = display_count + 1
+      end
+    end
+
+    -- Workspace names are "1".."8" (workspace_names in rift/config.toml), so
     -- they double as the keys the items below use.
     for _, ws in ipairs(output) do
       local workspace = ws.name
@@ -113,6 +127,14 @@ local function update()
       local icons = icons_by_workspace[key]
       if badge_glyph[key] then icons = (icons or "") .. badge_glyph[key] end
       local is_focused = focused == key
+
+      if i > BUILTIN_WORKSPACES then
+        local shown = display_count > 1 or icons ~= nil or is_focused
+        workspaces[i]:set({ drawing = shown })
+        sbar.set("workspace." .. i .. ".bracket", { drawing = shown })
+        -- The gap item sits after the previous pill, so it belongs to this one.
+        sbar.set("workspace." .. (i - 1) .. ".gap", { drawing = shown })
+      end
 
       -- One flat pill per workspace, the same one the data widgets wear. An
       -- empty workspace drops the fill and shows an outline instead, so a
@@ -319,7 +341,7 @@ end
 -- deliberately slow; the icons should already be right by the time it runs.
 workspaces[1]:subscribe(
   { "rift_workspace_change", "front_app_switched", "system_woke",
-    "forced", "routine" },
+    "display_change", "forced", "routine" },
   update)
 workspaces[1]:set({ update_freq = 30 })
 

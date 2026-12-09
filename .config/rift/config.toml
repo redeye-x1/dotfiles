@@ -61,8 +61,19 @@ right = 10
 [virtual_workspaces]
 # Workspaces numbered across all displays rather than per display.
 mode = "global"
-default_workspace_count = 6
-workspace_names = ["1", "2", "3", "4", "5", "6"]
+default_workspace_count = 8
+workspace_names = ["1", "2", "3", "4", "5", "6", "7", "8"]
+# 1-6 stay on the built-in display. 7-8 have no rule, so Rift gives them to the
+# display without pinned workspaces, i.e. the extended external one. With a
+# single display (laptop alone, or lid closed) all eight share it. Zero-based.
+workspace_rules = [
+  { workspace = 0, display = "builtin" },
+  { workspace = 1, display = "builtin" },
+  { workspace = 2, display = "builtin" },
+  { workspace = 3, display = "builtin" },
+  { workspace = 4, display = "builtin" },
+  { workspace = 5, display = "builtin" },
+]
 
 [keys]
 # Hyper is Ctrl+Alt+Cmd (meh key without Shift), produced by Karabiner-Elements
@@ -84,6 +95,8 @@ workspace_names = ["1", "2", "3", "4", "5", "6"]
 "Ctrl + Alt + Meta + 4" = { switch_to_workspace = 3 }
 "Ctrl + Alt + Meta + 5" = { switch_to_workspace = 4 }
 "Ctrl + Alt + Meta + 6" = { switch_to_workspace = 5 }
+"Ctrl + Alt + Meta + 7" = { switch_to_workspace = 6 }
+"Ctrl + Alt + Meta + 8" = { switch_to_workspace = 7 }
 
 "Ctrl + Alt + Meta + Shift + 1" = { move_window_to_workspace = 0 }
 "Ctrl + Alt + Meta + Shift + 2" = { move_window_to_workspace = 1 }
@@ -91,6 +104,8 @@ workspace_names = ["1", "2", "3", "4", "5", "6"]
 "Ctrl + Alt + Meta + Shift + 4" = { move_window_to_workspace = 3 }
 "Ctrl + Alt + Meta + Shift + 5" = { move_window_to_workspace = 4 }
 "Ctrl + Alt + Meta + Shift + 6" = { move_window_to_workspace = 5 }
+"Ctrl + Alt + Meta + Shift + 7" = { move_window_to_workspace = 6 }
+"Ctrl + Alt + Meta + Shift + 8" = { move_window_to_workspace = 7 }
 
 "Ctrl + Alt + Meta + Space" = "toggle_window_floating"
 # Plain toggle_fullscreen ignores the gaps and would cover SketchyBar.
