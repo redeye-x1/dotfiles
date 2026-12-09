@@ -219,6 +219,8 @@ Config: `.config/rift/config.toml`. Rift tiles without disabling SIP and keeps i
 | `Hyper+Shift + h/j/k/l` | Move window left/down/up/right |
 | `Hyper + 1-6` | Switch to workspace 1-6 |
 | `Hyper+Shift + 1-6` | Move window to workspace 1-6 |
+| `Hyper + ←/→` | Focus the display to the left/right |
+| `Hyper+Shift + ←/→` | Move window to the display to the left/right |
 | `Hyper + Space` | Toggle floating/tiling |
 | `Hyper + f` | Fullscreen (inside the gaps, so SketchyBar stays visible) |
 | `Hyper + s` | Vertical accordion (stack) |

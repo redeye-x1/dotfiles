@@ -102,6 +102,12 @@ workspace_names = ["1", "2", "3", "4", "5", "6"]
 "Ctrl + Alt + Meta + T" = { exec = ["/bin/bash", "-c", "$HOME/.config/rift/set-layout.sh tiles"] }
 "Ctrl + Alt + Meta + E" = { exec = ["/bin/bash", "-c", "$HOME/.config/rift/set-layout.sh h_accordion"] }
 
+# Displays, by direction.
+"Ctrl + Alt + Meta + Left" = { focus_display = "left" }
+"Ctrl + Alt + Meta + Right" = { focus_display = "right" }
+"Ctrl + Alt + Meta + Shift + Left" = { move_window_to_display = { selector = "left" } }
+"Ctrl + Alt + Meta + Shift + Right" = { move_window_to_display = { selector = "right" } }
+
 "Ctrl + Alt + Meta + R" = { binding_mode = "resize" }
 
 # Must stay below every [keys] entry: a table header scopes all keys after it.
