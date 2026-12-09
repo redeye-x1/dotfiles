@@ -144,6 +144,12 @@ echo "✓ Borders LaunchAgent loaded (starts automatically at login)"
 brew services restart sketchybar
 echo "✓ SketchyBar started (restarts automatically at login)"
 
+# Rift's own launchd service rather than `brew services`: its docs install it
+# this way, and rift-cli finds the Mach service it registers.
+rift service install
+rift service restart
+echo "✓ Rift started (restarts automatically at login; needs Accessibility access)"
+
 # Let the wifi widget show the network name.
 #
 # macOS 14+ redacts the SSID for processes without Location Services

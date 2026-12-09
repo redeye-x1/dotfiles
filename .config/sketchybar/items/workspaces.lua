@@ -24,8 +24,8 @@ local badge_state = "none" -- "none" | "channel" | "direct"
 -- it runs on every focus change, so this cannot lag behind what is on screen.
 local focused_workspace = nil
 
--- Fired by exec-on-workspace-change in .aerospace.toml.
-sbar.add("event", "aerospace_workspace_change")
+-- Fired by the run_on_start subscriptions in rift/config.toml.
+sbar.add("event", "rift_workspace_change")
 
 local function icon_for(app)
   return app_icons_local[app] or app_icons[app] or app_icons["Default"]
@@ -50,11 +50,9 @@ local function render_badges()
   end
 end
 
--- One shell round trip for the whole bar: the focused workspace, a separator,
--- then every window with the workspace it lives on. Querying each workspace
--- individually would be six invocations per update.
-local QUERY = "aerospace list-workspaces --focused; echo '--'; "
-  .. "aerospace list-windows --all --format '%{workspace}|%{app-name}'"
+-- One round trip for the whole bar: every workspace with its focus state and
+-- its windows. sbar.exec parses the JSON into a Lua table.
+local QUERY = "rift-cli query workspaces"
 
 -- lsappinfo reports the Dock badge as a plain string and costs no measurable
 -- time, where the equivalent osascript against the accessibility API took
@@ -70,28 +68,28 @@ local BADGE_QUERY = "lsappinfo info -only StatusLabel '" .. BADGE_APP .. "' "
 
 local function update()
   sbar.exec(QUERY, function(output)
-    if not output then return end
+    -- A string here means rift-cli printed an error instead of JSON, e.g.
+    -- while Rift is still starting.
+    if type(output) ~= "table" then return end
 
-    local focused, seen_separator = nil, false
+    local focused = nil
     local icons_by_workspace = {}
     -- The badge app's glyph is held back and appended last, so the dot that
-    -- overlaps it always lands on the right one. Aerospace lists windows in its
-    -- own order, which would otherwise put Slack anywhere in the row.
+    -- overlaps it always lands on the right one. Rift lists windows in layout
+    -- order, which would otherwise put Slack anywhere in the row.
     local badge_glyph = {}
     local seen_apps = {}
     badge_workspace = nil
     focused_workspace = nil
 
-    -- Lua 5.5 makes the generic-for variable const, so trim into a new local.
-    for raw in output:gmatch("[^\n]+") do
-      local line = raw:match("^%s*(.-)%s*$")
-      if line == "--" then
-        seen_separator = true
-      elseif not seen_separator then
-        focused = focused or line
-      else
-        local workspace, app = line:match("^(.-)|(.*)$")
-        if workspace and app and app ~= "" then
+    -- Workspace names are "1".."6" (workspace_names in rift/config.toml), so
+    -- they double as the keys the items below use.
+    for _, ws in ipairs(output) do
+      local workspace = ws.name
+      if ws.is_focused then focused = workspace end
+      for _, window in ipairs(ws.windows or {}) do
+        local app = window.app_name
+        if app and app ~= "" then
           -- hideDuplicateAppsInSpaces = true in .simplebarrc
           local key = workspace .. "|" .. app
           if not seen_apps[key] then
@@ -202,7 +200,7 @@ for i = 1, WORKSPACE_COUNT do
     -- separates one pill from the next.
     padding_left = 0,
     padding_right = 0,
-    click_script = settings.close_popups .. "; aerospace workspace " .. i,
+    click_script = settings.close_popups .. "; rift-cli execute workspace switch " .. (i - 1),
   })
 
   badges[i] = sbar.add("item", "workspace." .. i .. ".badge", {
@@ -236,7 +234,7 @@ for i = 1, WORKSPACE_COUNT do
     padding_left = -14,
     padding_right = 0,
     y_offset = 6,
-    click_script = settings.close_popups .. "; aerospace workspace " .. i,
+    click_script = settings.close_popups .. "; rift-cli execute workspace switch " .. (i - 1),
   })
 
   -- The hole. A second item because one item cannot stack two glyphs: its icon
@@ -281,7 +279,7 @@ for i = 1, WORKSPACE_COUNT do
     padding_left = -11,
     padding_right = 7,
     y_offset = 7,
-    click_script = settings.close_popups .. "; aerospace workspace " .. i,
+    click_script = settings.close_popups .. "; rift-cli execute workspace switch " .. (i - 1),
   })
 
   -- One pill per workspace, drawn by the bracket rather than by either member,
@@ -313,16 +311,14 @@ for i = 1, WORKSPACE_COUNT do
     })
 end
 
--- Everything that changes the icons pushes an update: aerospace fires
--- aerospace_workspace_change on workspace switch, on focus change, on a newly
--- detected window, and from the move-node-to-workspace bindings. Closing a
--- window has no aerospace callback, but focus leaves the closed window, so that
--- path is covered too.
+-- Everything that changes the icons pushes an update: Rift fires
+-- rift_workspace_change on workspace switch, on focus change, and whenever a
+-- workspace's windows change (open, close, move to another workspace).
 --
 -- The routine below is a pure backstop for whatever those miss. It is
 -- deliberately slow; the icons should already be right by the time it runs.
 workspaces[1]:subscribe(
-  { "aerospace_workspace_change", "front_app_switched", "system_woke",
+  { "rift_workspace_change", "front_app_switched", "system_woke",
     "forced", "routine" },
   update)
 workspaces[1]:set({ update_freq = 30 })

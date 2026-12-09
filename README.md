@@ -5,7 +5,7 @@ My personal macOS development environment setup with automated installation.
 ## Features
 
 - **Automated Installation**: One command to set up everything via `install.sh` + declarative `Brewfile`
-- **Window Management**: AeroSpace tiling window manager with SketchyBar status bar
+- **Window Management**: Rift tiling window manager with SketchyBar status bar, Karabiner-Elements for the Hyper key
 - **Terminal**: WezTerm (GPU-accelerated) with workspace persistence, pane management, and quick-select
 - **Shell**: Zsh with Powerlevel10k, autosuggestions, syntax highlighting, fuzzy finding, and smart directory jumping
 - **Editor**: Neovim (Kickstart-based) with LSP, Telescope, Harpoon, and Nord theme
@@ -57,6 +57,8 @@ dotfiles/
 │   ├── ccstatusline/      # Claude Code status line
 │   ├── nvim/              # Neovim configuration (Kickstart + custom plugins)
 │   ├── directories        # Machine-specific directory shortcuts (cddev, cddot, etc.)
+│   ├── karabiner/         # Karabiner-Elements: Caps Lock -> Hyper
+│   ├── rift/              # Rift tiling window manager
 │   ├── sketchybar/        # SketchyBar status bar (Lua + C event providers)
 │   └── superfile/         # superfile (spf) file manager config + hotkeys
 ├── .ssh/
@@ -68,7 +70,6 @@ dotfiles/
 ├── .p10k.zsh              # Powerlevel10k theme config
 ├── .wezterm.lua           # WezTerm terminal config (Nord theme, resurrect, quick-select)
 ├── .gitconfig             # Git aliases, rebase workflow, diff settings
-├── .aerospace.toml        # AeroSpace tiling window manager
 ├── .stow-local-ignore     # Files excluded from stow symlinking
 ├── .gitignore             # Prevents committing SSH private keys
 ├── Brewfile               # Declarative Homebrew package list
@@ -206,9 +207,11 @@ Use `includeIf` in `.gitconfig` to auto-switch identity based on directory:
 
 Shows current working directory, git branch, and git status (staged/modified/untracked counts) in Nord colors.
 
-## AeroSpace (Window Manager)
+## Rift (Window Manager)
 
-**Modifier**: `Ctrl+Alt+Cmd` (Hyper key without Shift)
+Config: `.config/rift/config.toml`. Rift tiles without disabling SIP and keeps its own virtual workspaces instead of macOS Spaces.
+
+**Modifier**: `Ctrl+Alt+Cmd` (Hyper key without Shift), on Caps Lock via Karabiner-Elements (`.config/karabiner/karabiner.json`). It has to be a driver-level remap: Rift reads keys at the HID level, before tap-based remappers such as Hyperkey add their modifiers.
 
 | Binding | Action |
 |---|---|
@@ -217,17 +220,19 @@ Shows current working directory, git branch, and git status (staged/modified/unt
 | `Hyper + 1-6` | Switch to workspace 1-6 |
 | `Hyper+Shift + 1-6` | Move window to workspace 1-6 |
 | `Hyper + Space` | Toggle floating/tiling |
-| `Hyper + f` | Fullscreen |
+| `Hyper + f` | Fullscreen (inside the gaps, so SketchyBar stays visible) |
 | `Hyper + s` | Vertical accordion (stack) |
 | `Hyper + t` | Tiles layout |
 | `Hyper + e` | Horizontal accordion |
 | `Hyper + r` | Enter resize mode (then h/j/k/l to resize, Enter/Esc to leave) |
 
-Uses config version 2 with six persistent workspaces. Workspace, focus and new-window events trigger SketchyBar so the workspace app icons stay current.
+Rift only has stack/orientation toggles, so `Hyper + s/t/e` run `.config/rift/set-layout.sh`, which applies whichever toggles reach the requested layout. Six global workspaces, no animations, focus does not follow the mouse. Workspace, focus and window events trigger SketchyBar through `rift-cli subscribe`, so the workspace app icons stay current.
+
+- **Gaps**: the outer top gap is 49 (clears SketchyBar on external monitors) except on the built-in display, which needs a per-display override keyed by its UUID. Each Mac has a different one: get it with `rift-cli query displays` and add it to the config.
 
 ## SketchyBar
 
-Written in Lua via [SbarLua](https://github.com/FelixKratz/SbarLua). Left: AeroSpace workspaces with app icons and unread badges. Right: network, CPU, memory, battery, sound, mic, wifi, date/time. The CPU and network widgets are fed by small C event providers in `helpers/event_providers`, built by `install.sh`.
+Written in Lua via [SbarLua](https://github.com/FelixKratz/SbarLua). Left: Rift workspaces with app icons and unread badges. Right: network, CPU, memory, battery, sound, mic, wifi, date/time. The CPU and network widgets are fed by small C event providers in `helpers/event_providers`, built by `install.sh`.
 
 - **Lua version**: SbarLua builds against Lua 5.5. If Homebrew's `lua` moves to a different major.minor, the bar segfaults silently, so `install.sh` refuses to continue on a mismatch.
 - **App icons**: `helpers/app_icons.lua` is generated from the `mappings/` directory of [sketchybar-app-font](https://github.com/kvndrsslr/sketchybar-app-font) at the tag the cask installs (currently v3.0.14). Regenerate it after a font upgrade. Put your own overrides in `helpers/app_icons_local.lua`.

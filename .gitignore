@@ -49,3 +49,6 @@ yarn.lock
 
 # Python bytecode
 __pycache__/
+
+# Karabiner-Elements writes these next to karabiner.json on every change
+.config/karabiner/automatic_backups/

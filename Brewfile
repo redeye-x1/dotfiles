@@ -37,7 +37,12 @@ brew "nvm"
 brew "ruby"
 
 # ── Window management and UI ──────────────────────────────────────
-cask "nikitabobko/tap/aerospace"
+tap  "acsandmann/tap"
+# Tiling window manager; starts at login via `rift service install` in install.sh
+brew "acsandmann/tap/rift"
+# Caps Lock -> Hyper (Ctrl+Alt+Cmd). Remaps at driver level, so Rift's HID
+# event tap sees the modifiers; tap-based remappers like Hyperkey come too late.
+cask "karabiner-elements"
 tap  "FelixKratz/formulae"
 brew "borders"
 brew "sketchybar"

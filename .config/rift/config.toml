@@ -1,0 +1,115 @@
+# Rift Configuration
+# https://github.com/acsandmann/rift
+# Every key not set here falls back to Rift's default; the full annotated list
+# ships at /opt/homebrew/opt/rift/share/rift/rift.default.toml.
+
+[settings]
+# Rift defaults to leaving every space untiled until toggled on.
+default_disable = false
+
+animate = true
+# Short and front-loaded so keyboard tiling doesn't feel sluggish.
+animation_duration = 0.15
+animation_easing = "ease_out_cubic"
+
+# Rift turns all three on by default; focus only moves by keyboard here.
+focus_follows_mouse = false
+mouse_follows_focus = false
+mouse_hides_on_focus = false
+
+hot_reload = true
+
+# Keeps the SketchyBar workspace icons current, including on window close
+# (windows_changed). Rift appends the event JSON as a last argument; going
+# through `sh -c` turns it into an unused $0 instead of an argument sketchybar
+# would choke on.
+run_on_start = [
+  "rift-cli subscribe cli --event workspace_changed --command sh --args -c --args 'sketchybar --trigger rift_workspace_change'",
+  "rift-cli subscribe cli --event focused_window_changed --command sh --args -c --args 'sketchybar --trigger rift_workspace_change'",
+  "rift-cli subscribe cli --event windows_changed --command sh --args -c --args 'sketchybar --trigger rift_workspace_change'",
+]
+
+[settings.layout]
+mode = "traditional"
+
+[settings.layout.stack]
+# How far each stacked window peeks out, like an accordion.
+stack_offset = 30.0
+# set-layout.sh depends on this: stacking keeps the container's orientation.
+default_orientation = "same"
+
+[settings.layout.gaps.outer]
+# 49 clears SketchyBar on external monitors; the built-in display overrides it
+# below because the bar sits in the notch row there.
+top = 49
+left = 10
+bottom = 10
+right = 10
+
+[settings.layout.gaps.inner]
+horizontal = 10
+vertical = 10
+
+# Per-display gaps only accept a display UUID, so each Mac's built-in display
+# needs its own entry. Find it with `rift-cli query displays`.
+[settings.layout.gaps.per_display."37D8832A-2D66-02CA-B9F7-8F30A301B230".outer]
+top = 10
+left = 10
+bottom = 10
+right = 10
+
+[virtual_workspaces]
+# Workspaces numbered across all displays rather than per display.
+mode = "global"
+default_workspace_count = 6
+workspace_names = ["1", "2", "3", "4", "5", "6"]
+
+[keys]
+# Hyper is Ctrl+Alt+Cmd (meh key without Shift), produced by Karabiner-Elements
+# from Caps Lock. Meta = Cmd. Workspace indices are zero-based: "1" is index 0.
+
+"Ctrl + Alt + Meta + H" = { move_focus = "left" }
+"Ctrl + Alt + Meta + J" = { move_focus = "down" }
+"Ctrl + Alt + Meta + K" = { move_focus = "up" }
+"Ctrl + Alt + Meta + L" = { move_focus = "right" }
+
+"Ctrl + Alt + Meta + Shift + H" = { move_node = "left" }
+"Ctrl + Alt + Meta + Shift + J" = { move_node = "down" }
+"Ctrl + Alt + Meta + Shift + K" = { move_node = "up" }
+"Ctrl + Alt + Meta + Shift + L" = { move_node = "right" }
+
+"Ctrl + Alt + Meta + 1" = { switch_to_workspace = 0 }
+"Ctrl + Alt + Meta + 2" = { switch_to_workspace = 1 }
+"Ctrl + Alt + Meta + 3" = { switch_to_workspace = 2 }
+"Ctrl + Alt + Meta + 4" = { switch_to_workspace = 3 }
+"Ctrl + Alt + Meta + 5" = { switch_to_workspace = 4 }
+"Ctrl + Alt + Meta + 6" = { switch_to_workspace = 5 }
+
+"Ctrl + Alt + Meta + Shift + 1" = { move_window_to_workspace = 0 }
+"Ctrl + Alt + Meta + Shift + 2" = { move_window_to_workspace = 1 }
+"Ctrl + Alt + Meta + Shift + 3" = { move_window_to_workspace = 2 }
+"Ctrl + Alt + Meta + Shift + 4" = { move_window_to_workspace = 3 }
+"Ctrl + Alt + Meta + Shift + 5" = { move_window_to_workspace = 4 }
+"Ctrl + Alt + Meta + Shift + 6" = { move_window_to_workspace = 5 }
+
+"Ctrl + Alt + Meta + Space" = "toggle_window_floating"
+# Plain toggle_fullscreen ignores the gaps and would cover SketchyBar.
+"Ctrl + Alt + Meta + F" = "toggle_fullscreen_within_gaps"
+
+# Same as AeroSpace's `layout v_accordion|tiles|h_accordion`. Rift only has
+# toggles, so set-layout.sh works out which ones reach the requested layout.
+"Ctrl + Alt + Meta + S" = { exec = ["/bin/bash", "-c", "$HOME/.config/rift/set-layout.sh v_accordion"] }
+"Ctrl + Alt + Meta + T" = { exec = ["/bin/bash", "-c", "$HOME/.config/rift/set-layout.sh tiles"] }
+"Ctrl + Alt + Meta + E" = { exec = ["/bin/bash", "-c", "$HOME/.config/rift/set-layout.sh h_accordion"] }
+
+"Ctrl + Alt + Meta + R" = { binding_mode = "resize" }
+
+# Must stay below every [keys] entry: a table header scopes all keys after it.
+# Each step is 5% of the screen.
+[binding_modes.resize]
+"H" = { resize_window_shrink = "horizontal" }
+"L" = { resize_window_grow = "horizontal" }
+"J" = { resize_window_grow = "vertical" }
+"K" = { resize_window_shrink = "vertical" }
+"Enter" = { binding_mode = "default" }
+"Escape" = { binding_mode = "default" }
